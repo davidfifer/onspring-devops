@@ -115,7 +115,7 @@ The two checks have distinct responsibilities: **image rebuild** and **container
 
 ## Testing the update workflow
 
-The configuration was initially tested using a **temporary `index.html`** file while awaiting clarification about the supplied challenge attachment.
+The configuration was initially tested using a **temporary `index.html`** file.
 
 1. Provisioned three Nginx containers using `terraform apply`; verified host ports `8080`, `8081`, and `8082`.
 2. Confirmed the custom image served the temporary `index.html` rather than the default Nginx welcome page.
@@ -123,7 +123,7 @@ The configuration was initially tested using a **temporary `index.html`** file w
 4. Ran `terraform plan`; it showed **5 to add, 0 to change, 5 to destroy**, consistent with replacement of one image, one `terraform_data` resource, and three containers.
 5. Applied the changes and verified that **all three ports displayed Test Page Version 3**.
 
-To repeat the test, replace the supplied `index.html` with a temporary HTML file, run `terraform plan`, inspect the proposed replacements, and then run `terraform apply`. Verify the HTTP response using a browser at each exposed port.
+To repeat the test, replace the Onspring supplied `index.html` with a temporary HTML file, run `terraform plan`, inspect the proposed replacements, and then run `terraform apply`. Verify the HTTP response using a browser at each exposed port.
 
 The successful test demonstrates the complete image-rebuild and container-recreation path for HTML changes. The Dockerfile hash also provides a rebuild trigger for Dockerfile changes, although a separate Dockerfile-change test is not documented here.
 
