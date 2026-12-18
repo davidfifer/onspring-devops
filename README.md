@@ -1,5 +1,4 @@
 # Onspring DevOps Challenge
-DevOps technical assessment project.
 
 ## Overview
 
@@ -81,29 +80,29 @@ Alternatively, change the default or use a `.tfvars` file. Consistently supply t
 
 ## Design decisions: how and why
 
-### 1. Local Docker with Terraform
+### Local Docker with Terraform
 
 I chose Terraform with local Docker containers to demonstrate provisioning and lifecycle management without requiring access to a cloud environment. The `docker_image` and `docker_container` resources express the desired infrastructure in code, allowing the deployment to be reviewed with `terraform plan` and applied consistently. This is a local container demonstration rather than a cloud VM deployment; it does not use cloud-init.
 
-### 2. Horizontal scaling with `count`
+### Horizontal scaling with `count`
 
 I chose Terraform's **`count`** meta-argument because the deployment consists of identical Nginx containers that differ only in their names and host ports. A single `instance_count` variable controls how many are created. `count.index` generates a unique name (`onspring-web-0`, etc.) and a corresponding host port (`8080 + count.index`).
 
 `for_each` would be more appropriate if the containers needed separate, stable identities or different per-instance configurations. For this quantity-based scaling requirement, `count` is simpler. The approach avoids collisions **among these managed instances**, provided the selected ports are not already occupied by other processes. Each instance remains directly accessible on its own port; this does **not** add a load balancer or automatic traffic distribution.
 
-### 3. Configurable Nginx version
+### Configurable Nginx version
 
 The `nginx_version` variable specifies the Nginx base-image tag instead of relying on `latest`. Terraform passes it to the Docker build through `build_args`, so the version can be changed without editing the Dockerfile or resource definition. This keeps the selection explicit and makes upgrades deliberate.
 
 A version tag provides a chosen release but is not immutable: tags can be republished. Pinning an image by digest would provide stricter reproducibility if required.
 
-### 4. Package HTML in a custom image
+### Package HTML in a custom image
 
 I chose a custom image rather than mounting a working-directory file into a long-running container. The Dockerfile copies `index.html` into the image's Nginx web root, so a deployed container includes the page it serves. This makes the image a self-contained deployment artifact and ties content changes to an intentional rebuild.
 
 The `docker_image.nginx` resource tracks SHA-256 hashes of **both** `index.html` and `Dockerfile` using `triggers`. A change to either file causes Terraform to plan an image rebuild.
 
-### 5. Recreate containers instead of updating them in place
+### Recreate containers instead of updating them in place
 
 I chose **recreation** when HTML changes, rather than editing the contents of existing running containers. Two mechanisms make the behavior explicit:
 
@@ -116,7 +115,7 @@ The two checks have distinct responsibilities: **image rebuild** and **container
 
 ## Testing the update workflow
 
-The configuration was tested using a **temporary, harmless `index.html`** while awaiting clarification about the supplied challenge attachment.
+The configuration was initially tested using a **temporary `index.html`** file while awaiting clarification about the supplied challenge attachment.
 
 1. Provisioned three Nginx containers using `terraform apply`; verified host ports `8080`, `8081`, and `8082`.
 2. Confirmed the custom image served the temporary `index.html` rather than the default Nginx welcome page.
@@ -124,15 +123,9 @@ The configuration was tested using a **temporary, harmless `index.html`** while 
 4. Ran `terraform plan`; it showed **5 to add, 0 to change, 5 to destroy**, consistent with replacement of one image, one `terraform_data` resource, and three containers.
 5. Applied the changes and verified that **all three ports displayed Test Page Version 3**.
 
-To repeat the test, update the safe local `index.html`, save it, run `terraform plan`, inspect the proposed replacements, and then run `terraform apply`. Verify the HTTP response using a browser at each exposed port.
+To repeat the test, replace the supplied `index.html` with a temporary HTML file, run `terraform plan`, inspect the proposed replacements, and then run `terraform apply`. Verify the HTTP response using a browser at each exposed port.
 
 The successful test demonstrates the complete image-rebuild and container-recreation path for HTML changes. The Dockerfile hash also provides a rebuild trigger for Dockerfile changes, although a separate Dockerfile-change test is not documented here.
-
-## Replacing the temporary HTML
-
-The challenge-provided HTML attachment was flagged by antivirus software. **It has not been used in this deployment pending clarification from Onspring.** Once a safe, verified copy is available, replace the temporary `index.html` and repeat `terraform plan` / `terraform apply`; the same content-change workflow is designed to rebuild the image and recreate the containers.
-
-If the supplied page depends on additional local JavaScript, CSS, images, or other assets, those assets must also be included in the image build. As written, the Dockerfile and file hash triggers cover `index.html` and the Dockerfile, not arbitrary additional assets.
 
 ## Cleanup
 

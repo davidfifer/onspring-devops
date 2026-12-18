@@ -1,6 +1,53 @@
 <!DOCTYPE html>
 <html>
-<body>
-    <h1>Test Page Version 3</h1>
-</body>
+  <head>
+    <title>Onspring DevOps Code Challenge</title>
+    <meta charset="UTF-8">
+    <meta name="author" content="Onspring">
+    <meta name="description" content="Onspring DevOps Code Challenge">
+
+    <style>
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        height: 100vh;
+        background-color: white;
+
+        h1 {
+          color: #05264b;
+          font-size: 5rem;
+        }
+
+        time {
+          color: white;
+          background-color: #1538f5;
+          border-radius: 9999px;
+          font-size: 3rem;
+          padding: 1rem;
+        }
+      }
+    </style>
+
+    <script>
+      function updateClock() {
+        const now = new Date();
+        const clock = document.getElementById("clock");
+
+        clock.textContent = now.toLocaleTimeString();
+        clock.setAttribute("datetime", now.toISOString());
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        updateClock();
+        setInterval(updateClock, 1000);
+      });
+    </script>
+  </head>
+  <body>
+    <h1>Onspring DevOps Code Challenge</h1>
+    <time id="clock" datetime="">--:--:--</time>
+  </body>
 </html>
